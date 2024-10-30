@@ -1,0 +1,50 @@
+Welcome to the newsdata-kafka-producer wiki!
+
+Trigger config with schedule
+
+```yaml
+version: 2.1
+
+executors:
+  default:
+    docker:
+      - image: quay.io/hemanth22/rockylinux9:9
+
+jobs:
+  build:
+    executor: default
+    steps:
+      - checkout
+      - run:
+          name: Print Python Verson
+          command: |
+            dnf install python312 python3-pip -y
+            python3 -V
+            python3 -m pip install requests
+            /usr/bin/python3.12 -V
+            /usr/bin/python3.12 -m ensurepip
+            /usr/bin/python3.12 -m pip install pip --upgrade
+            /usr/bin/python3.12 -m pip install -r requirements.txt
+      - run:
+          name: Produce Message and sent to kafka receiver
+          command: |
+            /usr/bin/python3.12 newsdata_latest_formatjson.py
+            /usr/bin/python3.12 newsdata_latest_formatjson_india.py
+      - run:
+          name: System date
+          command: |
+            date
+
+workflows:
+  notify_app:
+    jobs:
+      - build
+    triggers:
+      - schedule:
+          cron: "25 16 * * *"
+          filters:
+            branches:
+              only:
+                - main
+
+```
